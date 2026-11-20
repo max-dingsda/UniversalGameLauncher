@@ -37,4 +37,3 @@ Plugins must target a compatible .NET runtime and Windows target. Plugins run in
 Launcher storage formats and registry entries vary between installations and may change over time. The adapters use local manifests, common install locations, and Windows uninstall records, so portable or unusual installations may need additional path handling or provider-specific updates.
 
 Windows may start a game process even when the launcher blocks it later. UGL cannot currently detect that later failure; it can open the associated launcher when the direct process start itself fails.
-

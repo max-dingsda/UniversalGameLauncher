@@ -1,0 +1,122 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using UniversalGameLauncher.Core;
+
+namespace UniversalGameLauncher.App;
+
+public partial class MainWindow : Window
+{
+    private readonly List<IGameLauncherPlugin> _plugins = [];
+    private readonly ObservableCollection<GameRow> _visibleGames = [];
+    private List<GameRow> _allGames = [];
+    private string? _platformFilter;
+    private bool _isLoading;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        GameList.ItemsSource = _visibleGames;
+        Loaded += async (_, _) => await LoadLibraryAsync();
+    }
+
+    private async Task LoadLibraryAsync()
+    {
+        if (_isLoading) return;
+        _isLoading = true;
+        FooterStatus.Text = "Spielebibliotheken werden gelesen .";
+        try
+        {
+            if (_plugins.Count == 0) LoadPlugins();
+            var rows = new List<GameRow>();
+            foreach (var plugin in _plugins)
+            {
+                try
+                {
+                    var games = await plugin.GetInstalledGamesAsync();
+                    rows.AddRange(games.Select(g => new GameRow(g, plugin)));
+                }
+                catch (Exception ex) { FooterStatus.Text = $"{plugin.Name}: {ex.Message}"; }
+            }
+            _allGames = rows.DistinctBy(g => $"{g.Game.Platform}|{g.Game.Id}", StringComparer.OrdinalIgnoreCase)
+                .OrderBy(g => g.Game.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            BuildPlatformFilters();
+            ApplyFilters();
+            FooterStatus.Text = $"Zuletzt aktualisiert: {DateTime.Now:HH:mm} � {_plugins.Count} Launcher-Plugins";
+        }
+        finally { _isLoading = false; }
+    }
+
+    private void LoadPlugins()
+    {
+        var pluginDirectory = Path.Combine(AppContext.BaseDirectory, "Plugins");
+        if (!Directory.Exists(pluginDirectory)) Directory.CreateDirectory(pluginDirectory);
+        foreach (var file in Directory.EnumerateFiles(pluginDirectory, "*.dll"))
+        {
+            try
+            {
+                var assembly = Assembly.LoadFrom(file);
+                foreach (var type in assembly.GetExportedTypes().Where(t => !t.IsAbstract && typeof(IGameLauncherPlugin).IsAssignableFrom(t)))
+                    if (Activator.CreateInstance(type) is IGameLauncherPlugin plugin) _plugins.Add(plugin);
+            }
+            catch { /* An invalid optional plugin does not block the rest of the library. */ }
+        }
+        PluginStatus.Text = $"{_plugins.Count} Plugins aktiv\nNeue Plugins: Plugins-Ordner";
+    }
+
+    private void BuildPlatformFilters()
+    {
+        var platforms = _plugins.Select(p => p.Name).OrderBy(n => n).ToList();
+        PlatformList.ItemsSource = platforms.Select(name => new PlatformEntry(name, $"?   {name}")).ToArray();
+    }
+
+    private void ApplyFilters()
+    {
+        var query = SearchBox.Text.Trim();
+        var filtered = _allGames.Where(row =>
+            (_platformFilter is null || row.Game.Platform.Equals(_platformFilter, StringComparison.OrdinalIgnoreCase)) &&
+            (query.Length == 0 || row.Game.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) || row.Game.Platform.Contains(query, StringComparison.CurrentCultureIgnoreCase)));
+        _visibleGames.Clear();
+        foreach (var row in filtered) _visibleGames.Add(row);
+        CountText.Text = _visibleGames.Count.ToString();
+        EmptyState.Visibility = _visibleGames.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void Refresh_Click(object sender, RoutedEventArgs e) => await LoadLibraryAsync();
+    private void Search_TextChanged(object sender, TextChangedEventArgs e) { if (GameList is not null) ApplyFilters(); }
+    private void AllGames_Click(object sender, RoutedEventArgs e) { _platformFilter = null; ApplyFilters(); }
+    private void Platform_Click(object sender, RoutedEventArgs e) { _platformFilter = (sender as Button)?.Tag as string; ApplyFilters(); }
+    private async void Play_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as Button)?.Tag is not GameRow row) return;
+        var result = await row.Plugin.LaunchAsync(row.Game);
+        if (!result.StartedGame)
+        {
+            var fallback = await row.Plugin.OpenLauncherAsync();
+            FooterStatus.Text = fallback.StartedGame
+                ? $"Spielstart nicht verf�gbar. {row.Plugin.Name} wurde ge�ffnet."
+                : $"{result.Message} {fallback.Message}";
+        }
+        else FooterStatus.Text = $"{row.Game.Name} wird gestartet .";
+    }
+
+    private sealed record PlatformEntry(string Name, string Label);
+    public sealed class GameRow
+    {
+        private static readonly Dictionary<string, string> Colors = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Steam"] = "#7BA4D8", ["Epic Games"] = "#D6D8E0", ["GOG Galaxy"] = "#D95874",
+            ["Rockstar Games"] = "#F0B747", ["Battle.net"] = "#46B5E8", ["Ubisoft Connect"] = "#8A9AFF"
+        };
+        public InstalledGame Game { get; }
+        public IGameLauncherPlugin Plugin { get; }
+        public string Name => Game.Name;
+        public string Platform => Game.Platform;
+        public string? InstallPath => Game.InstallPath?.Replace('/', '\\');
+        public Brush PlatformColor => new BrushConverter().ConvertFromString(Colors.GetValueOrDefault(Platform, "#9B7BFF")) as Brush ?? Brushes.MediumPurple;
+        public GameRow(InstalledGame game, IGameLauncherPlugin plugin) { Game = game; Plugin = plugin; }
+    }
+}
