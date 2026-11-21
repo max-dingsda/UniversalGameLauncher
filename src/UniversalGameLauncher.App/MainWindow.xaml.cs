@@ -10,6 +10,16 @@ namespace UniversalGameLauncher.App;
 
 public partial class MainWindow : Window
 {
+    private static readonly Dictionary<string, Brush> PlatformColors = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Steam"] = new SolidColorBrush(Color.FromRgb(0x7B, 0xA4, 0xD8)),
+        ["Epic Games"] = new SolidColorBrush(Color.FromRgb(0xD6, 0xD8, 0xE0)),
+        ["GOG Galaxy"] = new SolidColorBrush(Color.FromRgb(0xD9, 0x58, 0x74)),
+        ["Rockstar Games"] = new SolidColorBrush(Color.FromRgb(0xF0, 0xB7, 0x47)),
+        ["Battle.net"] = new SolidColorBrush(Color.FromRgb(0x46, 0xB5, 0xE8)),
+        ["Ubisoft Connect"] = new SolidColorBrush(Color.FromRgb(0x8A, 0x9A, 0xFF))
+    };
+
     private readonly List<IGameLauncherPlugin> _plugins = [];
     private readonly List<IGameLauncherPlugin> _activePlugins = [];
     private readonly ObservableCollection<GameRow> _visibleGames = [];
@@ -94,6 +104,8 @@ public partial class MainWindow : Window
         return plugin.IsLauncherInstalled;
     }
 
+    private static Brush GetPlatformColor(string platform) => PlatformColors.GetValueOrDefault(platform, Brushes.MediumPurple);
+
     private void ApplyFilters()
     {
         var query = SearchBox.Text.Trim();
@@ -154,20 +166,18 @@ public partial class MainWindow : Window
         catch (Exception ex) { return new LaunchResult(false, $"Start fehlgeschlagen: {ex.Message}"); }
     }
 
-    private sealed record PlatformEntry(string Name, string Label);
+    private sealed record PlatformEntry(string Name, string Label)
+    {
+        public Brush Color => GetPlatformColor(Name);
+    }
     public sealed class GameRow
     {
-        private static readonly Dictionary<string, string> Colors = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["Steam"] = "#7BA4D8", ["Epic Games"] = "#D6D8E0", ["GOG Galaxy"] = "#D95874",
-            ["Rockstar Games"] = "#F0B747", ["Battle.net"] = "#46B5E8", ["Ubisoft Connect"] = "#8A9AFF"
-        };
         public InstalledGame Game { get; }
         public IGameLauncherPlugin Plugin { get; }
         public string Name => Game.Name;
         public string Platform => Game.Platform;
         public string? InstallPath => Game.InstallPath?.Replace('/', '\\');
-        public Brush PlatformColor => new BrushConverter().ConvertFromString(Colors.GetValueOrDefault(Platform, "#9B7BFF")) as Brush ?? Brushes.MediumPurple;
+        public Brush PlatformColor => GetPlatformColor(Platform);
         public GameRow(InstalledGame game, IGameLauncherPlugin plugin) { Game = game; Plugin = plugin; }
     }
 }

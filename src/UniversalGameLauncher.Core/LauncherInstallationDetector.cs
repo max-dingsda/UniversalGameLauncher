@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using System.Runtime.Versioning;
 using System.Text.RegularExpressions;
 
 namespace UniversalGameLauncher.Core;
@@ -79,6 +80,7 @@ public static class LauncherInstallationDetector
         return null;
     }
 
+    [SupportedOSPlatform("windows")]
     private static string? FindInRegistryKey(RegistryKey? key, IReadOnlyCollection<string> executableNames)
     {
         if (key is null) return null;
@@ -93,6 +95,7 @@ public static class LauncherInstallationDetector
         return null;
     }
 
+    [SupportedOSPlatform("windows")]
     private static string GetInstallLocation(RegistryKey? key) => Environment.ExpandEnvironmentVariables(
         key?.GetValue("InstallLocation") as string
         ?? key?.GetValue("InstallPath") as string

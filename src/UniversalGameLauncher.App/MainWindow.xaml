@@ -29,7 +29,12 @@
                         </ItemsControl.ItemContainerStyle>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Content="{Binding Label}" Tag="{Binding Name}" Width="180" HorizontalAlignment="Center" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Padding="12,9" Margin="0,1" Click="Platform_Click" />
+                                <Button Tag="{Binding Name}" Width="180" HorizontalAlignment="Center" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Padding="12,9" Margin="0,1" Click="Platform_Click">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="6" Height="6" Fill="{Binding Color}" Margin="0,0,9,0" />
+                                        <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
