@@ -6,13 +6,17 @@ public sealed class UbisoftPlugin : IGameLauncherPlugin
 {
     public string Id => "ubisoft";
     public string Name => "Ubisoft Connect";
-    public bool IsLauncherInstalled => Launcher is not null;
+    private static readonly LauncherDetectionInfo Detection = new()
+    {
+        ExecutableNames = ["UbisoftConnect.exe"],
+        RegistryDisplayNames = ["Ubisoft Connect"],
+        KnownPaths = [@"%ProgramFiles(x86)%\Ubisoft\Ubisoft Game Launcher\UbisoftConnect.exe", @"%ProgramFiles%\Ubisoft\Ubisoft Game Launcher\UbisoftConnect.exe"]
+    };
+    public LauncherDetectionInfo DetectionInfo => Detection;
     private static readonly string[] Roots = [
         @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
         @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"];
-    private static string? Launcher => PluginHelpers.FindExecutable(
-        @"%ProgramFiles(x86)%\Ubisoft\Ubisoft Game Launcher\UbisoftConnect.exe",
-        @"%ProgramFiles%\Ubisoft\Ubisoft Game Launcher\UbisoftConnect.exe");
+    private static string? Launcher => LauncherInstallationDetector.FindExecutable(Detection);
 
     public Task<IReadOnlyCollection<InstalledGame>> GetInstalledGamesAsync(CancellationToken cancellationToken = default)
     {

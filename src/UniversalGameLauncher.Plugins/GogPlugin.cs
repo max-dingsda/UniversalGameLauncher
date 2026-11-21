@@ -6,12 +6,18 @@ public sealed class GogPlugin : IGameLauncherPlugin
 {
     public string Id => "gog";
     public string Name => "GOG Galaxy";
-    public bool IsLauncherInstalled => Launcher is not null;
+    private static readonly LauncherDetectionInfo Detection = new()
+    {
+        ExecutableNames = ["GalaxyClient.exe"],
+        RegistryDisplayNames = ["GOG GALAXY", "GOG Galaxy"],
+        RegistryKeys = [@"SOFTWARE\GOG.com\GalaxyClient"],
+        KnownPaths = [@"%ProgramFiles(x86)%\GOG Galaxy\GalaxyClient.exe", @"%ProgramFiles%\GOG Galaxy\GalaxyClient.exe"]
+    };
+    public LauncherDetectionInfo DetectionInfo => Detection;
     private static readonly string[] UninstallRoots = [
         @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
         @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"];
-    private static string? Launcher => PluginHelpers.FindExecutable(
-        @"%ProgramFiles(x86)%\GOG Galaxy\GalaxyClient.exe", @"%ProgramFiles%\GOG Galaxy\GalaxyClient.exe");
+    private static string? Launcher => LauncherInstallationDetector.FindExecutable(Detection);
 
     public Task<IReadOnlyCollection<InstalledGame>> GetInstalledGamesAsync(CancellationToken cancellationToken = default)
     {

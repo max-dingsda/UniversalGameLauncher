@@ -7,7 +7,14 @@ public sealed class SteamPlugin : IGameLauncherPlugin
 {
     public string Id => "steam";
     public string Name => "Steam";
-    public bool IsLauncherInstalled => PluginHelpers.FindSteamExe() is not null;
+    private static readonly LauncherDetectionInfo Detection = new()
+    {
+        ExecutableNames = ["steam.exe"],
+        RegistryDisplayNames = ["Steam"],
+        RegistryKeys = [@"SOFTWARE\Valve\Steam"],
+        KnownPaths = [@"%ProgramFiles(x86)%\Steam\steam.exe", @"%ProgramFiles%\Steam\steam.exe"]
+    };
+    public LauncherDetectionInfo DetectionInfo => Detection;
     public Task<IReadOnlyCollection<InstalledGame>> GetInstalledGamesAsync(CancellationToken cancellationToken = default)
     {
         var games = new List<InstalledGame>();
@@ -30,5 +37,5 @@ public sealed class SteamPlugin : IGameLauncherPlugin
         return Task.FromResult<IReadOnlyCollection<InstalledGame>>(games);
     }
     public Task<LaunchResult> LaunchAsync(InstalledGame game, CancellationToken cancellationToken = default) => Task.FromResult(PluginHelpers.OpenUriOrPath(game.LaunchUri, null, Name));
-    public Task<LaunchResult> OpenLauncherAsync(CancellationToken cancellationToken = default) => Task.FromResult(PluginHelpers.OpenUriOrPath(null, PluginHelpers.FindSteamExe(), Name));
+    public Task<LaunchResult> OpenLauncherAsync(CancellationToken cancellationToken = default) => Task.FromResult(PluginHelpers.OpenUriOrPath(null, LauncherInstallationDetector.FindExecutable(Detection), Name));
 }

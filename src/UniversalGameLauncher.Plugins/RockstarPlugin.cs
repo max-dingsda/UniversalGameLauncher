@@ -7,10 +7,15 @@ public sealed class RockstarPlugin : IGameLauncherPlugin
 {
     public string Id => "rockstar";
     public string Name => "Rockstar Games";
-    public bool IsLauncherInstalled => Launcher is not null;
-    private static string? Launcher => PluginHelpers.FindExecutable(
-        @"%ProgramFiles%\Rockstar Games\Launcher\Launcher.exe",
-        @"%ProgramFiles(x86)%\Rockstar Games\Launcher\Launcher.exe");
+    private static readonly LauncherDetectionInfo Detection = new()
+    {
+        ExecutableNames = ["Launcher.exe"],
+        RegistryDisplayNames = ["Rockstar Games Launcher"],
+        RegistryKeys = [@"SOFTWARE\Rockstar Games\Launcher", @"SOFTWARE\Rockstar Games"],
+        KnownPaths = [@"%ProgramFiles%\Rockstar Games\Launcher\Launcher.exe", @"%ProgramFiles(x86)%\Rockstar Games\Launcher\Launcher.exe"]
+    };
+    public LauncherDetectionInfo DetectionInfo => Detection;
+    private static string? Launcher => LauncherInstallationDetector.FindExecutable(Detection);
 
     public Task<IReadOnlyCollection<InstalledGame>> GetInstalledGamesAsync(CancellationToken cancellationToken = default)
     {

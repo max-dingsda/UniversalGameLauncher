@@ -27,9 +27,6 @@ internal static class PluginHelpers
         }
     }
 
-    public static string? FindExecutable(params string?[] candidates) =>
-        candidates.Select(Expand).FirstOrDefault(File.Exists);
-
     public static LaunchResult OpenUriOrPath(string? uri, string? path, string launcherName)
     {
         try
@@ -146,5 +143,4 @@ internal static class PluginHelpers
         catch { return null; }
     }
 
-    public static string? FindSteamExe() => FindExecutable(SteamInstallRoots().Select(root => Path.Combine(root, "steam.exe")).ToArray());
 }

@@ -19,6 +19,7 @@
                     </StackPanel>
                     <TextBlock Text="BIBLIOTHEK" FontSize="10" Foreground="{StaticResource Muted}" FontWeight="Bold" Margin="4,0,0,10" />
                     <Button Content="◇   Alle Spiele" HorizontalContentAlignment="Center" Background="#272333" BorderBrush="#38304E" Margin="0,0,0,6" Click="AllGames_Click" />
+                    <Button Content="Launcher konfigurieren" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Padding="12,9" Click="LauncherSettings_Click" />
                     <TextBlock Text="PLATTFORMEN" FontSize="10" Foreground="{StaticResource Muted}" FontWeight="Bold" Margin="4,23,0,10" />
                     <ItemsControl x:Name="PlatformList" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <ItemsControl.ItemContainerStyle>

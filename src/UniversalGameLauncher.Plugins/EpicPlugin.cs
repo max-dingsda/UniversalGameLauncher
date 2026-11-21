@@ -6,11 +6,18 @@ public sealed class EpicPlugin : IGameLauncherPlugin
 {
     public string Id => "epic";
     public string Name => "Epic Games";
-    public bool IsLauncherInstalled => Launcher is not null;
+    private static readonly LauncherDetectionInfo Detection = new()
+    {
+        ExecutableNames = ["EpicGamesLauncher.exe"],
+        RegistryDisplayNames = ["Epic Games Launcher"],
+        RegistryKeys = [@"SOFTWARE\Epic Games\EpicGamesLauncher"],
+        KnownPaths = [
+            @"%ProgramFiles(x86)%\Epic Games\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe",
+            @"%ProgramFiles%\Epic Games\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe"]
+    };
+    public LauncherDetectionInfo DetectionInfo => Detection;
     private static string ManifestDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Epic", "EpicGamesLauncher", "Data", "Manifests");
-    private static string? Launcher => PluginHelpers.FindExecutable(
-        @"%ProgramFiles(x86)%\Epic Games\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe",
-        @"%ProgramFiles%\Epic Games\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe");
+    private static string? Launcher => LauncherInstallationDetector.FindExecutable(Detection);
 
     public Task<IReadOnlyCollection<InstalledGame>> GetInstalledGamesAsync(CancellationToken cancellationToken = default)
     {

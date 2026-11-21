@@ -13,6 +13,7 @@ public partial class MainWindow : Window
     private readonly List<IGameLauncherPlugin> _plugins = [];
     private readonly List<IGameLauncherPlugin> _activePlugins = [];
     private readonly ObservableCollection<GameRow> _visibleGames = [];
+    private LauncherSettings _settings;
     private List<GameRow> _allGames = [];
     private string? _platformFilter;
     private bool _isLoading;
@@ -20,6 +21,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _settings = LauncherSettingsStore.Load();
         GameList.ItemsSource = _visibleGames;
         Loaded += async (_, _) => await LoadLibraryAsync();
     }
@@ -38,7 +40,7 @@ public partial class MainWindow : Window
             {
                 try
                 {
-                    if (plugin.IsLauncherInstalled) _activePlugins.Add(plugin);
+                    if (IsPluginInstalled(plugin)) _activePlugins.Add(plugin);
                 }
                 catch { /* A failing availability check does not block other launchers. */ }
             }
@@ -86,6 +88,12 @@ public partial class MainWindow : Window
         PlatformList.ItemsSource = platforms.Select(name => new PlatformEntry(name, $"●   {name}")).ToArray();
     }
 
+    private bool IsPluginInstalled(IGameLauncherPlugin plugin)
+    {
+        if (_settings.LauncherPathOverrides.TryGetValue(plugin.Id, out var path) && File.Exists(LauncherSettingsStore.NormalizePath(path))) return true;
+        return plugin.IsLauncherInstalled;
+    }
+
     private void ApplyFilters()
     {
         var query = SearchBox.Text.Trim();
@@ -99,6 +107,23 @@ public partial class MainWindow : Window
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await LoadLibraryAsync();
+    private async void LauncherSettings_Click(object sender, RoutedEventArgs e)
+    {
+        if (_plugins.Count == 0) LoadPlugins();
+        var dialog = new LauncherSettingsWindow(_plugins, _settings.LauncherPathOverrides) { Owner = this };
+        if (dialog.ShowDialog() != true) return;
+        try
+        {
+            _settings.LauncherPathOverrides = dialog.LauncherPathOverrides;
+            LauncherSettingsStore.Save(_settings);
+            await LoadLibraryAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"Die Launcher-Einstellungen konnten nicht gespeichert werden.\n\n{ex.Message}", "Speichern fehlgeschlagen", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private void Search_TextChanged(object sender, TextChangedEventArgs e) { if (GameList is not null) ApplyFilters(); }
     private void AllGames_Click(object sender, RoutedEventArgs e) { _platformFilter = null; ApplyFilters(); }
     private void Platform_Click(object sender, RoutedEventArgs e) { _platformFilter = (sender as Button)?.Tag as string; ApplyFilters(); }
@@ -108,12 +133,25 @@ public partial class MainWindow : Window
         var result = await row.Plugin.LaunchAsync(row.Game);
         if (!result.StartedGame)
         {
-            var fallback = await row.Plugin.OpenLauncherAsync();
+            var fallback = _settings.LauncherPathOverrides.TryGetValue(row.Plugin.Id, out var configuredPath)
+                && File.Exists(LauncherSettingsStore.NormalizePath(configuredPath))
+                    ? OpenConfiguredLauncher(LauncherSettingsStore.NormalizePath(configuredPath), row.Plugin.Name)
+                    : await row.Plugin.OpenLauncherAsync();
             FooterStatus.Text = fallback.StartedGame
                 ? $"Spielstart nicht verfügbar. {row.Plugin.Name} wurde geöffnet."
                 : $"{result.Message} {fallback.Message}";
         }
         else FooterStatus.Text = $"{row.Game.Name} wird gestartet …";
+    }
+
+    private static LaunchResult OpenConfiguredLauncher(string path, string name)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+            return new LaunchResult(true, $"{name} wird gestartet.");
+        }
+        catch (Exception ex) { return new LaunchResult(false, $"Start fehlgeschlagen: {ex.Message}"); }
     }
 
     private sealed record PlatformEntry(string Name, string Label);

@@ -6,12 +6,17 @@ public sealed class BattleNetPlugin : IGameLauncherPlugin
 {
     public string Id => "battlenet";
     public string Name => "Battle.net";
-    public bool IsLauncherInstalled => Launcher is not null;
+    private static readonly LauncherDetectionInfo Detection = new()
+    {
+        ExecutableNames = ["Battle.net.exe"],
+        RegistryDisplayNames = ["Battle.net"],
+        KnownPaths = [@"%ProgramFiles(x86)%\Battle.net\Battle.net.exe", @"%ProgramFiles%\Battle.net\Battle.net.exe"]
+    };
+    public LauncherDetectionInfo DetectionInfo => Detection;
     private static readonly string[] Roots = [
         @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
         @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"];
-    private static string? Launcher => PluginHelpers.FindExecutable(
-        @"%ProgramFiles(x86)%\Battle.net\Battle.net.exe", @"%ProgramFiles%\Battle.net\Battle.net.exe");
+    private static string? Launcher => LauncherInstallationDetector.FindExecutable(Detection);
 
     public Task<IReadOnlyCollection<InstalledGame>> GetInstalledGamesAsync(CancellationToken cancellationToken = default)
     {

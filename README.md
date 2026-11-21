@@ -13,15 +13,31 @@ UGL is a lightweight Windows desktop app that brings games from multiple launche
 
 The first version lists games that are installed locally. Showing games assigned to an account but not installed requires separate account integrations and is not included yet.
 
+Use **Launcher konfigurieren** in the app to review every loaded plugin and edit its launcher executable path. A valid manual path activates that plugin even when automatic detection cannot find it. Overrides are saved per Windows user under `%LOCALAPPDATA%\UniversalGameLauncher\settings.json`.
+
 ## Build and run
 
 Requirements: Windows and the .NET 10 SDK with the Windows Desktop targeting pack.
 
-Open `UniversalGameLauncher.sln` in Visual Studio and run `UniversalGameLauncher.App`, or build the solution with `dotnet build`. The app copies the bundled provider assembly into a `Plugins` folder next to the executable.
+For a simple start, double-click `Universal Game Launcher starten.bat` in the repository folder. On the first start, .NET builds the app and then opens it; later starts reuse the build. If .NET 10 is missing, the batch file shows where to install it.
+
+Alternatively, open `UniversalGameLauncher.sln` in Visual Studio and run `UniversalGameLauncher.App`, or build the solution with `dotnet build`. The app copies the bundled provider assembly into a `Plugins` folder next to the executable.
 
 ## Adding a launcher plugin
 
 Create a .NET class library that references `UniversalGameLauncher.Core` and implements `IGameLauncherPlugin`. Build the library and place its DLL in the app's `Plugins` folder.
+
+To let UGL detect whether the launcher is installed, provide `DetectionInfo`. UGL checks the declared executable names against known paths, Windows App Paths, matching uninstall entries, and the declared registry keys. Plugins can still override `IsLauncherInstalled` when a launcher needs custom detection.
+
+```csharp
+public LauncherDetectionInfo DetectionInfo => new()
+{
+    ExecutableNames = ["ExampleLauncher.exe"],
+    RegistryDisplayNames = ["Example Launcher"],
+    RegistryKeys = [@"SOFTWARE\Vendor\Example"],
+    KnownPaths = [@"%ProgramFiles%\Vendor\Example\ExampleLauncher.exe"]
+};
+```
 
 The plugin contract provides:
 
