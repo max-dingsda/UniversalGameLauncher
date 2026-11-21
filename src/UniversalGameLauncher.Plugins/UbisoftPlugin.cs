@@ -6,6 +6,7 @@ public sealed class UbisoftPlugin : IGameLauncherPlugin
 {
     public string Id => "ubisoft";
     public string Name => "Ubisoft Connect";
+    public bool IsLauncherInstalled => Launcher is not null;
     private static readonly string[] Roots = [
         @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
         @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"];

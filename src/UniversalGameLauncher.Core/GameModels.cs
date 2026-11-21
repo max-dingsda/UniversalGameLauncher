@@ -15,6 +15,7 @@ public interface IGameLauncherPlugin
 {
     string Id { get; }
     string Name { get; }
+    bool IsLauncherInstalled { get; }
     Task<IReadOnlyCollection<InstalledGame>> GetInstalledGamesAsync(CancellationToken cancellationToken = default);
     Task<LaunchResult> LaunchAsync(InstalledGame game, CancellationToken cancellationToken = default);
     Task<LaunchResult> OpenLauncherAsync(CancellationToken cancellationToken = default);

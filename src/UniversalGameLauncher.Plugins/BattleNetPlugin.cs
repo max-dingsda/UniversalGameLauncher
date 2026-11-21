@@ -6,6 +6,7 @@ public sealed class BattleNetPlugin : IGameLauncherPlugin
 {
     public string Id => "battlenet";
     public string Name => "Battle.net";
+    public bool IsLauncherInstalled => Launcher is not null;
     private static readonly string[] Roots = [
         @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
         @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"];

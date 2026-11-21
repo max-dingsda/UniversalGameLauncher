@@ -6,6 +6,7 @@ public sealed class EpicPlugin : IGameLauncherPlugin
 {
     public string Id => "epic";
     public string Name => "Epic Games";
+    public bool IsLauncherInstalled => Launcher is not null;
     private static string ManifestDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Epic", "EpicGamesLauncher", "Data", "Manifests");
     private static string? Launcher => PluginHelpers.FindExecutable(
         @"%ProgramFiles(x86)%\Epic Games\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe",

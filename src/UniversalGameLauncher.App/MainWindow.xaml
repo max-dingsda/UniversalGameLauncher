@@ -18,7 +18,7 @@
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="BIBLIOTHEK" FontSize="10" Foreground="{StaticResource Muted}" FontWeight="Bold" Margin="4,0,0,10" />
-                    <Button Content="?   Alle Spiele" HorizontalContentAlignment="Center" Background="#272333" BorderBrush="#38304E" Margin="0,0,0,6" Click="AllGames_Click" />
+                    <Button Content="◇   Alle Spiele" HorizontalContentAlignment="Center" Background="#272333" BorderBrush="#38304E" Margin="0,0,0,6" Click="AllGames_Click" />
                     <TextBlock Text="PLATTFORMEN" FontSize="10" Foreground="{StaticResource Muted}" FontWeight="Bold" Margin="4,23,0,10" />
                     <ItemsControl x:Name="PlatformList" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <ItemsControl.ItemContainerStyle>
@@ -35,8 +35,8 @@
                 </StackPanel>
                 <Border DockPanel.Dock="Bottom" Background="#1D202A" CornerRadius="12" Padding="12" Margin="0,12,0,0">
                     <StackPanel>
-                        <TextBlock Text="LAUNCHER-PLUGINS" FontSize="10" Foreground="{StaticResource Muted}" FontWeight="Bold" />
-                        <TextBlock x:Name="PluginStatus" Text="Wird geladen ." FontSize="12" Margin="0,7,0,0" TextWrapping="Wrap" />
+                        <TextBlock Text="LAUNCHER-STATUS" FontSize="10" Foreground="{StaticResource Muted}" FontWeight="Bold" />
+                        <TextBlock x:Name="PluginStatus" Text="Launcher werden erkannt …" FontSize="12" Margin="0,7,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
             </DockPanel>
@@ -48,13 +48,13 @@
                     <TextBlock Text="Deine Spiele" FontSize="29" FontWeight="Bold" />
                     <TextBlock Text="Alles an einem Ort. Ein Klick zum Spielen." Foreground="{StaticResource Muted}" FontSize="13" Margin="0,5,0,0" />
                 </StackPanel>
-                <Button Content="?   Bibliothek aktualisieren" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Refresh_Click" />
+                <Button Content="↻   Bibliothek aktualisieren" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Refresh_Click" />
             </Grid>
             <Grid Grid.Row="1" Margin="0,0,0,18">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <Border Background="{StaticResource Panel}" BorderBrush="#2B2F3A" BorderThickness="1" CornerRadius="10" Padding="13,0" Height="43">
                     <DockPanel>
-                        <TextBlock Text="?" Foreground="{StaticResource Muted}" FontSize="21" VerticalAlignment="Center" Margin="0,0,10,3" />
+                        <TextBlock Text="🔎" Foreground="{StaticResource Muted}" FontSize="18" VerticalAlignment="Center" Margin="0,0,10,3" />
                         <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" Foreground="#F4F5F8" CaretBrush="White" FontSize="13" VerticalContentAlignment="Center" TextChanged="Search_TextChanged" ToolTip="Spiel suchen" />
                     </DockPanel>
                 </Border>
@@ -91,7 +91,7 @@
                                                 <Ellipse Width="7" Height="7" Fill="{Binding PlatformColor}" Margin="0,0,9,0" />
                                                 <TextBlock Text="{Binding Platform}" FontSize="12" Foreground="#C8CBD4" VerticalAlignment="Center" />
                                             </StackPanel>
-                                            <Button Grid.Column="2" Content="?   Spielen" Tag="{Binding}" Background="#7658DB" BorderBrush="#7658DB" Padding="13,8" HorizontalAlignment="Right" Click="Play_Click" />
+                                            <Button Grid.Column="2" Content="▶   Spielen" Tag="{Binding}" Background="#7658DB" BorderBrush="#7658DB" Padding="13,8" HorizontalAlignment="Right" Click="Play_Click" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -100,7 +100,7 @@
                     </ScrollViewer>
                     <StackPanel x:Name="EmptyState" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
                         <TextBlock Text="Noch keine Spiele gefunden" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <TextBlock Text="Aktualisiere die Bibliothek oder pr�fe die installierten Launcher." FontSize="12" Foreground="{StaticResource Muted}" Margin="0,7,0,0" HorizontalAlignment="Center" />
+                        <TextBlock Text="Aktualisiere die Bibliothek oder prüfe die installierten Launcher." FontSize="12" Foreground="{StaticResource Muted}" Margin="0,7,0,0" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Grid>
             </Border>

@@ -48,29 +48,53 @@ internal static class PluginHelpers
         return match.Success ? match.Groups[1].Value : string.Empty;
     }
 
-    public static IEnumerable<string> SteamLibraries()
+    public static IEnumerable<string> SteamInstallRoots()
     {
         var roots = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             @"C:\Program Files (x86)\Steam", @"C:\Program Files\Steam"
         };
-        try
+
+        var views = Environment.Is64BitOperatingSystem
+            ? new[] { RegistryView.Registry64, RegistryView.Registry32 }
+            : new[] { RegistryView.Registry32 };
+
+        foreach (var hive in new[] { RegistryHive.CurrentUser, RegistryHive.LocalMachine })
+        foreach (var view in views)
         {
-            using var steamKey = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
-            var configured = Expand(steamKey?.GetValue("SteamPath") as string ?? steamKey?.GetValue("InstallPath") as string);
-            if (Directory.Exists(configured)) roots.Add(configured);
+            try
+            {
+                using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+                using var steamKey = baseKey.OpenSubKey(@"SOFTWARE\Valve\Steam");
+                var configured = Expand(steamKey?.GetValue("SteamPath") as string ?? steamKey?.GetValue("InstallPath") as string);
+                if (!string.IsNullOrWhiteSpace(configured)) roots.Add(configured);
+            }
+            catch { }
         }
-        catch { }
-        foreach (var root in roots)
+
+        return roots.Where(Directory.Exists);
+    }
+
+    public static IEnumerable<string> SteamLibraries()
+    {
+        foreach (var root in SteamInstallRoots())
         {
-            var file = Path.Combine(root, "steamapps", "libraryfolders.vdf");
-            if (!File.Exists(file)) continue;
+            var apps = Path.Combine(root, "steamapps");
+            if (!Directory.Exists(apps)) continue;
+
             yield return root;
+            var file = Path.Combine(apps, "libraryfolders.vdf");
+            if (!File.Exists(file)) continue;
+
             var text = File.ReadAllText(file);
             foreach (Match match in Regex.Matches(text, "\\\"path\\\"\\s+\\\"([^\\\"]+)\\\"", RegexOptions.IgnoreCase))
-                yield return Expand(match.Groups[1].Value.Replace("\\\\", "\\"));
+            {
+                var library = Expand(match.Groups[1].Value.Replace("\\\\", "\\"));
+                if (Directory.Exists(Path.Combine(library, "steamapps"))) yield return library;
+            }
         }
     }
+
 
     public static InstalledGame? FromUninstallKey(RegistryKey key, string platform)
     {
@@ -122,5 +146,5 @@ internal static class PluginHelpers
         catch { return null; }
     }
 
-    public static string? FindSteamExe() => FindExecutable(SteamLibraries().Select(l => Path.Combine(l, "steam.exe")).ToArray());
+    public static string? FindSteamExe() => FindExecutable(SteamInstallRoots().Select(root => Path.Combine(root, "steam.exe")).ToArray());
 }

@@ -25,7 +25,7 @@ Create a .NET class library that references `UniversalGameLauncher.Core` and imp
 
 The plugin contract provides:
 
-- `Id` and `Name` to identify the launcher.
+- `Id` and `Name` to identify the launcher, and `IsLauncherInstalled` to report whether it is present on the current PC.
 - `GetInstalledGamesAsync` to return locally installed games as `InstalledGame` records.
 - `LaunchAsync` to start a game.
 - `OpenLauncherAsync` to open the launcher as a fallback.

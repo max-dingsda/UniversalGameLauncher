@@ -11,6 +11,7 @@ namespace UniversalGameLauncher.App;
 public partial class MainWindow : Window
 {
     private readonly List<IGameLauncherPlugin> _plugins = [];
+    private readonly List<IGameLauncherPlugin> _activePlugins = [];
     private readonly ObservableCollection<GameRow> _visibleGames = [];
     private List<GameRow> _allGames = [];
     private string? _platformFilter;
@@ -27,12 +28,23 @@ public partial class MainWindow : Window
     {
         if (_isLoading) return;
         _isLoading = true;
-        FooterStatus.Text = "Spielebibliotheken werden gelesen .";
+        FooterStatus.Text = "Spielebibliotheken werden gelesen …";
         try
         {
             if (_plugins.Count == 0) LoadPlugins();
-            var rows = new List<GameRow>();
+
+            _activePlugins.Clear();
             foreach (var plugin in _plugins)
+            {
+                try
+                {
+                    if (plugin.IsLauncherInstalled) _activePlugins.Add(plugin);
+                }
+                catch { /* A failing availability check does not block other launchers. */ }
+            }
+
+            var rows = new List<GameRow>();
+            foreach (var plugin in _activePlugins)
             {
                 try
                 {
@@ -45,7 +57,8 @@ public partial class MainWindow : Window
                 .OrderBy(g => g.Game.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             BuildPlatformFilters();
             ApplyFilters();
-            FooterStatus.Text = $"Zuletzt aktualisiert: {DateTime.Now:HH:mm} � {_plugins.Count} Launcher-Plugins";
+            PluginStatus.Text = $"{_activePlugins.Count} Launcher erkannt\n{_plugins.Count} Plugins verfügbar";
+            FooterStatus.Text = $"Zuletzt aktualisiert: {DateTime.Now:HH:mm} · {_activePlugins.Count} Launcher erkannt";
         }
         finally { _isLoading = false; }
     }
@@ -64,13 +77,13 @@ public partial class MainWindow : Window
             }
             catch { /* An invalid optional plugin does not block the rest of the library. */ }
         }
-        PluginStatus.Text = $"{_plugins.Count} Plugins aktiv\nNeue Plugins: Plugins-Ordner";
+        PluginStatus.Text = $"{_plugins.Count} Plugins verfügbar";
     }
 
     private void BuildPlatformFilters()
     {
-        var platforms = _plugins.Select(p => p.Name).OrderBy(n => n).ToList();
-        PlatformList.ItemsSource = platforms.Select(name => new PlatformEntry(name, $"?   {name}")).ToArray();
+        var platforms = _activePlugins.Select(p => p.Name).OrderBy(n => n).ToList();
+        PlatformList.ItemsSource = platforms.Select(name => new PlatformEntry(name, $"●   {name}")).ToArray();
     }
 
     private void ApplyFilters()
@@ -97,10 +110,10 @@ public partial class MainWindow : Window
         {
             var fallback = await row.Plugin.OpenLauncherAsync();
             FooterStatus.Text = fallback.StartedGame
-                ? $"Spielstart nicht verf�gbar. {row.Plugin.Name} wurde ge�ffnet."
+                ? $"Spielstart nicht verfügbar. {row.Plugin.Name} wurde geöffnet."
                 : $"{result.Message} {fallback.Message}";
         }
-        else FooterStatus.Text = $"{row.Game.Name} wird gestartet .";
+        else FooterStatus.Text = $"{row.Game.Name} wird gestartet …";
     }
 
     private sealed record PlatformEntry(string Name, string Label);

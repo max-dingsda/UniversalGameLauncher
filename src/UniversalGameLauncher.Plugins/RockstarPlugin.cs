@@ -7,6 +7,7 @@ public sealed class RockstarPlugin : IGameLauncherPlugin
 {
     public string Id => "rockstar";
     public string Name => "Rockstar Games";
+    public bool IsLauncherInstalled => Launcher is not null;
     private static string? Launcher => PluginHelpers.FindExecutable(
         @"%ProgramFiles%\Rockstar Games\Launcher\Launcher.exe",
         @"%ProgramFiles(x86)%\Rockstar Games\Launcher\Launcher.exe");

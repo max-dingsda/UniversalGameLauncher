@@ -7,6 +7,7 @@ public sealed class SteamPlugin : IGameLauncherPlugin
 {
     public string Id => "steam";
     public string Name => "Steam";
+    public bool IsLauncherInstalled => PluginHelpers.FindSteamExe() is not null;
     public Task<IReadOnlyCollection<InstalledGame>> GetInstalledGamesAsync(CancellationToken cancellationToken = default)
     {
         var games = new List<InstalledGame>();
